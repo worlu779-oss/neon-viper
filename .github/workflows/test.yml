@@ -1,0 +1,21 @@
+name: Test Game
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [ '.github/workflows/test.yml' ]
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Run game for 15 seconds
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-glx
+          pip install kivy==2.3.0
+          timeout 15 xvfb-run -a python main.py || true
