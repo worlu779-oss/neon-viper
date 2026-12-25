@@ -1,18 +1,31 @@
-[app]
-title = Neon Viper
-package.name = neonviper
-package.domain = com.neonviper
-source.dir = .
-source.include_exts = py,png,jpg,kv,json
-version = 1.0
-requirements = python3,kivy
-orientation = portrait
-fullscreen = 0
-android.api = 35
-android.minapi = 24
-android.archs = arm64-v8a, armeabi-v7a
-android.accept_sdk_license = True
+name: Build APK
 
-[buildozer]
-log_level = 2
-warn_on_root = 1
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: kivy/buildozer
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            /github/home/.buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: buildozer-
+
+      - name: Build APK
+        run: yes | buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neon-Viper-APK
+          path: bin/*.apk
