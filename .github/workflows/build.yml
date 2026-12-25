@@ -33,6 +33,12 @@ jobs:
           sed -i 's/^android.minapi.*/android.minapi = 21/' buildozer.spec
           grep -E '^android\.(api|minapi)' buildozer.spec
 
+      - name: Pin Python and Kivy versions
+        run: |
+          sed -i 's/^requirements.*/requirements = python3==3.11.5,kivy==2.3.0/' buildozer.spec
+          grep -q '^p4a.branch' buildozer.spec || sed -i '/^requirements/a p4a.branch = v2024.01.21' buildozer.spec
+          grep -E '^(requirements|p4a.branch)' buildozer.spec
+
       - name: Build APK
         run: yes | buildozer android debug
 
